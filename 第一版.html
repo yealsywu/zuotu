@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>赋范大模型社区 · 免费领取全套资料</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      font-family: 'Inter', 'PingFang SC', 'Helvetica Neue', sans-serif;
+      overflow: hidden;
+      color: #fff;
+    }
+
+    /* ══════════════════════════════════
+       苹果丝绸质感背景
+       原理：深色基底 + 多层极细腰线渐变
+       + SVG noise 叠加，形成织物/丝绸感
+    ══════════════════════════════════ */
+    body {
+      background-color: #0a0a12;
+      background-image:
+        /* 丝绸高光弧线层 */
+        radial-gradient(ellipse 160% 80% at 50% -20%,
+          rgba(80, 60, 160, .22) 0%, transparent 55%),
+        radial-gradient(ellipse 100% 60% at -10% 60%,
+          rgba(60, 40, 140, .18) 0%, transparent 50%),
+        radial-gradient(ellipse 80%  50% at 110% 40%,
+          rgba(40, 30, 100, .14) 0%, transparent 50%),
+        /* 底部微弱暖光（苹果风） */
+        radial-gradient(ellipse 120% 40% at 50% 120%,
+          rgba(50, 30, 120, .20) 0%, transparent 55%);
+    }
+
+    /* SVG 噪点纹理（丝绸/fabric 质感核心） */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      opacity: .045;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 180px 180px;
+      pointer-events: none;
+    }
+
+    /* 极细丝绸斜纹扫光 */
+    body::after {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background: repeating-linear-gradient(
+        108deg,
+        transparent             0px,
+        transparent             3px,
+        rgba(255,255,255,.009)  3px,
+        rgba(255,255,255,.009)  4px
+      );
+      pointer-events: none;
+    }
+
+    /* ══════════════════════════════════
+       布局
+    ══════════════════════════════════ */
+    main {
+      position: relative; z-index: 1;
+      height: 100vh;
+      display: flex; align-items: center;
+      max-width: 1280px; margin: 0 auto;
+      padding: 0 72px;
+      gap: 80px;
+    }
+
+    /* ── 左侧 ── */
+    .left { flex: 1; }
+
+    .logo { height: 32px; width: auto; margin-bottom: 44px; opacity: .88; }
+
+    .eyebrow {
+      display: flex; align-items: center; gap: 8px;
+      font-size: .72rem; font-weight: 500;
+      color: rgba(255,255,255,.40); letter-spacing: .6px;
+      margin-bottom: 20px;
+    }
+    .eyebrow-line {
+      width: 28px; height: 1px;
+      background: rgba(255,255,255,.25);
+    }
+
+    h1 {
+      font-size: 3.4rem; font-weight: 800; line-height: 1.12;
+      letter-spacing: -.8px; color: #fff;
+      margin-bottom: 12px;
+    }
+    h1 .accent {
+      /* 苹果风渐变文字 */
+      background: linear-gradient(90deg,
+        #c084fc 0%, #818cf8 40%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .sub {
+      font-size: .95rem; font-weight: 400;
+      color: rgba(255,255,255,.42);
+      line-height: 1.80; margin-bottom: 44px;
+      max-width: 400px;
+    }
+    .sub b { color: rgba(255,255,255,.70); font-weight: 500; }
+
+    /* 资料列表 */
+    .items { display: flex; flex-direction: column; gap: 0; margin-bottom: 44px; }
+
+    .item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 13px 0;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+    }
+    .item:first-child { border-top: 1px solid rgba(255,255,255,.07); }
+
+    .item-name {
+      font-size: .875rem; font-weight: 500; color: rgba(255,255,255,.82);
+    }
+    .item-sub {
+      font-size: .72rem; color: rgba(255,255,255,.28);
+      margin-top: 2px;
+    }
+
+    .pill {
+      font-size: .62rem; font-weight: 600; letter-spacing: .3px;
+      padding: 3px 10px; border-radius: 99px; flex-shrink: 0; margin-left: 16px;
+    }
+    .p-free { background: rgba(52,211,153,.12); color: #34d399; }
+    .p-hot  { background: rgba(251,113,133,.12); color: #fb7185; }
+    .p-must { background: rgba(251,191,36,.12);  color: #fbbf24; }
+
+    /* 按钮 */
+    .btns { display: flex; align-items: center; gap: 16px; }
+
+    .btn-main {
+      background: #fff; color: #0a0a12;
+      border: none; border-radius: 99px;
+      padding: 13px 30px; font-size: .875rem; font-weight: 700;
+      cursor: pointer; letter-spacing: .1px;
+      transition: opacity .18s, transform .15s;
+    }
+    .btn-main:hover { opacity: .88; transform: translateY(-1px); }
+
+    .btn-ghost {
+      color: rgba(255,255,255,.45); font-size: .875rem; font-weight: 500;
+      background: none; border: none; cursor: pointer;
+      display: flex; align-items: center; gap: 6px;
+      transition: color .18s;
+    }
+    .btn-ghost:hover { color: rgba(255,255,255,.75); }
+    .btn-ghost svg { width: 16px; height: 16px; }
+
+    /* ── 右侧手机 ── */
+    .right { flex-shrink: 0; }
+
+    .iphone-wrap {
+      position: relative;
+      filter:
+        drop-shadow(0 0 60px rgba(120, 80, 255, .28))
+        drop-shadow(0 40px 80px rgba(0, 0, 0, .60));
+    }
+
+    /* 侧键 */
+    .side-btn {
+      position: absolute; border-radius: 2px;
+      background: linear-gradient(90deg,
+        rgba(255,255,255,.18) 0%, rgba(255,255,255,.08) 100%);
+    }
+    .vol-up  { left: -3px; top: 136px; width: 3px; height: 46px; }
+    .vol-dn  { left: -3px; top: 192px; width: 3px; height: 46px; }
+    .pwr-key { right:-3px; top: 110px; width: 3px; height: 64px; }
+
+    /* 机身 */
+    .iphone {
+      width: 270px; height: 560px;
+      border-radius: 56px; padding: 8px;
+      position: relative;
+      background: linear-gradient(145deg,
+        #e8e8f0 0%,
+        #b8b8c4 18%,
+        #787888 35%,
+        #606070 52%,
+        #787888 68%,
+        #b8b8c4 84%,
+        #e8e8f0 100%);
+      box-shadow:
+        inset 0  1.5px 0 rgba(255,255,255,.50),
+        inset 0 -1.5px 0 rgba(0,0,0,.35),
+        inset  1.5px 0  rgba(255,255,255,.28),
+        inset -1.5px 0  rgba(0,0,0,.25);
+    }
+
+    /* 屏幕 */
+    .screen {
+      width: 100%; height: 100%;
+      border-radius: 50px; overflow: hidden;
+      background: #08060f;
+      position: relative;
+    }
+
+    /* Dynamic Island */
+    .di {
+      position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+      width: 92px; height: 30px; background: #000;
+      border-radius: 99px; z-index: 5;
+    }
+
+    /* 屏幕主内容 */
+    .sc-body {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 60px 20px 28px; gap: 14px;
+    }
+
+    .sc-label {
+      font-size: .6rem; font-weight: 600; letter-spacing: 1.6px;
+      color: rgba(167,139,250,.8); text-transform: uppercase;
+    }
+
+    /* 倒计时 */
+    .cd {
+      display: flex; gap: 6px; align-items: center;
+    }
+    .cd-unit {
+      display: flex; flex-direction: column; align-items: center;
+      background: rgba(124,58,237,.18);
+      border: 1px solid rgba(167,139,250,.20);
+      border-radius: 10px; padding: 7px 10px; min-width: 44px;
+    }
+    .cd-num { font-size: 1.25rem; font-weight: 800; color: #fff; line-height: 1; }
+    .cd-lbl { font-size: .38rem; color: rgba(255,255,255,.3); margin-top: 3px; letter-spacing: 1px; }
+    .cd-sep { font-size: 1rem; font-weight: 700; color: rgba(167,139,250,.6); margin-bottom: 8px; }
+
+    /* 二维码白卡 */
+    .qr-card {
+      background: #fff;
+      border-radius: 16px; padding: 12px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      box-shadow: 0 8px 32px rgba(0,0,0,.40);
+    }
+    .qr-card img {
+      width: 144px; height: 144px;
+      display: block; object-fit: contain; border-radius: 4px;
+    }
+    .qr-desc {
+      font-size: .55rem; color: #374151; text-align: center;
+      line-height: 1.5; font-weight: 500;
+    }
+    .qr-desc strong { color: #7c3aed; }
+
+    /* 底部扫码按钮 */
+    .sc-cta {
+      width: 100%;
+      background: linear-gradient(90deg, #7c3aed, #a78bfa);
+      color: #fff; border: none; border-radius: 12px;
+      padding: 10px 0; font-size: .65rem; font-weight: 700;
+      cursor: pointer; letter-spacing: .3px;
+    }
+
+    /* 屏幕微弱反光 */
+    .screen-shine {
+      position: absolute; inset: 0;
+      background: linear-gradient(145deg,
+        rgba(255,255,255,.04) 0%,
+        transparent 45%);
+      border-radius: 50px; pointer-events: none;
+    }
+
+    /* Home bar */
+    .home-bar {
+      position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+      width: 80px; height: 4px; border-radius: 99px;
+      background: rgba(255,255,255,.18);
+    }
+
+    @media (max-width: 900px) {
+      html, body { overflow: auto; }
+      main { flex-direction: column; padding: 40px 24px; height: auto; gap: 48px; }
+      h1 { font-size: 2.2rem; }
+    }
+  </style>
+</head>
+<body>
+<main>
+
+  <!-- ══ 左侧 ══ -->
+  <div class="left">
+    <img class="logo" src="beyondata.png" alt="Beyondata" />
+
+    <div class="eyebrow">
+      <div class="eyebrow-line"></div>
+      LIMITED · FREE ACCESS
+    </div>
+
+    <h1>
+      大模型全栈技术<br>
+      <span class="accent">一包全拿，完全免费</span>
+    </h1>
+
+    <p class="sub">
+      从零基础到大厂就业，覆盖核心技术栈全路径。<br>
+      扫码添加助教，<b>立即解锁全套资料</b>，不花一分钱。
+    </p>
+
+    <div class="items">
+      <div class="item">
+        <div>
+          <div class="item-name">大模型技术社区 · 全年干货汇总</div>
+          <div class="item-sub">社区精选文章 · 实战案例 · 前沿论文解读</div>
+        </div>
+        <span class="pill p-free">免费</span>
+      </div>
+      <div class="item">
+        <div>
+          <div class="item-name">大模型全栈知识体系</div>
+          <div class="item-sub">Prompt → Fine-tuning → 部署，完整学习路径图</div>
+        </div>
+        <span class="pill p-free">免费</span>
+      </div>
+      <div class="item">
+        <div>
+          <div class="item-name">LLM Wiki · 大模型百科全书</div>
+          <div class="item-sub">Skills · Agents · RAG · Tool Use 核心概念速查手册</div>
+        </div>
+        <span class="pill p-hot">热门</span>
+      </div>
+      <div class="item">
+        <div>
+          <div class="item-name">RAG 全栈技术手册</div>
+          <div class="item-sub">检索增强生成从原理到工程落地，含完整代码</div>
+        </div>
+        <span class="pill p-free">免费</span>
+      </div>
+      <div class="item">
+        <div>
+          <div class="item-name">大模型岗位求职 &amp; 面试通关指南</div>
+          <div class="item-sub">高频面试题 · 简历模板 · 薪资谈判技巧</div>
+        </div>
+        <span class="pill p-must">必备</span>
+      </div>
+    </div>
+
+    <div class="btns">
+      <button class="btn-main">立即扫码免费领取</button>
+      <button class="btn-ghost">
+        查看资料预览
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M3 8h10M9 4l4 4-4 4"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ 右侧手机 ══ -->
+  <div class="right">
+    <div class="iphone-wrap">
+
+      <div class="side-btn vol-up"></div>
+      <div class="side-btn vol-dn"></div>
+      <div class="side-btn pwr-key"></div>
+
+      <div class="iphone">
+        <div class="screen">
+          <div class="di"></div>
+          <div class="screen-shine"></div>
+
+          <div class="sc-body">
+            <div class="sc-label">🎁 限时免费领取资料</div>
+
+            <div class="cd">
+              <div class="cd-unit">
+                <div class="cd-num" id="h">08</div>
+                <div class="cd-lbl">HOURS</div>
+              </div>
+              <div class="cd-sep">:</div>
+              <div class="cd-unit">
+                <div class="cd-num" id="m">32</div>
+                <div class="cd-lbl">MIN</div>
+              </div>
+              <div class="cd-sep">:</div>
+              <div class="cd-unit">
+                <div class="cd-num" id="s">47</div>
+                <div class="cd-lbl">SEC</div>
+              </div>
+            </div>
+
+            <div class="qr-card">
+              <img src="qrcode.png" alt="助教二维码"
+                   onerror="this.style.display='none'" />
+              <div class="qr-desc">
+                微信扫一扫 · 添加助教老师<br>
+                <strong>备注「资料」即可免费领取</strong>
+              </div>
+            </div>
+
+            <button class="sc-cta">扫码添加 · 立即领取全套资料</button>
+          </div>
+
+          <div class="home-bar"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  let t = 8 * 3600 + 32 * 60 + 47;
+  const hEl = document.getElementById('h');
+  const mEl = document.getElementById('m');
+  const sEl = document.getElementById('s');
+  setInterval(() => {
+    if (t <= 0) t = 8 * 3600;
+    t--;
+    hEl.textContent = String(Math.floor(t / 3600)).padStart(2, '0');
+    mEl.textContent = String(Math.floor((t % 3600) / 60)).padStart(2, '0');
+    sEl.textContent = String(t % 60).padStart(2, '0');
+  }, 1000);
+</script>
+</body>
+</html>
